@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Rocket Game</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: sans-serif;
+  color: white;
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  font-size: 18px;
+}
+
+/* космос */
+.space {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+/* звёзды */
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+}
+
+/* ракета */
+.rocket {
+  position: absolute;
+  width: 30px;
+  height: 60px;
+  background: linear-gradient(to top, #aaa, #fff);
+  border-radius: 50% 50% 40% 40%;
+  transform: translate(-50%, -50%);
+}
+
+/* огонь */
+.flame {
+  position: absolute;
+  width: 10px;
+  height: 20px;
+  background: orange;
+  border-radius: 50%;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* звезда для сбора */
+.coin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: yellow;
+  border-radius: 50%;
+  box-shadow: 0 0 10px yellow;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hud">
+  Очки: <span id="score">0</span> |
+  Топливо: <span id="fuel">100</span>
+</div>
+
+<div class="space"></div>
+
+<script>
+const space = document.querySelector(".space");
+const scoreEl = document.getElementById("score");
+const fuelEl = document.getElementById("fuel");
+
+/* ====== ЗВЁЗДЫ ФОНА ====== */
+for (let i = 0; i < 150; i++) {
+  const star = document.createElement("div");
+  star.className = "star";
+  star.style.left = Math.random() * window.innerWidth + "px";
+  star.style.top = Math.random() * window.innerHeight + "px";
+  star.style.opacity = Math.random();
+  space.appendChild(star);
+}
+
+/* ====== РАКЕТА ====== */
+const rocket = document.createElement("div");
+rocket.className = "rocket";
+
+const flame = document.createElement("div");
+flame.className = "flame";
+rocket.appendChild(flame);
+
+space.appendChild(rocket);
+
+/* ====== ЗВЁЗДЫ (монетки) ====== */
+let coins = [];
+
+function spawnCoin() {
+  const coin = document.createElement("div");
+  coin.className = "coin";
+
+  coin.style.left = Math.random() * window.innerWidth + "px";
+  coin.style.top = Math.random() * window.innerHeight + "px";
+
+  space.appendChild(coin);
+  coins.push(coin);
+}
+
+for (let i = 0; i < 8; i++) spawnCoin();
+
+/* ====== ИГРОК ====== */
+let x = window.innerWidth / 2;
+let y = window.innerHeight / 2;
+
+let targetX = x;
+let targetY = y;
+
+let fuel = 100;
+let score = 0;
+
+/* управление мышью */
+document.addEventListener("mousemove", (e) => {
+  targetX = e.clientX;
+  targetY = e.clientY;
+});
+
+/* ====== ЛОГИКА ====== */
+function gameLoop() {
+
+  // движение ракеты
+  x += (targetX - x) * 0.07;
+  y += (targetY - y) * 0.07;
+
+  rocket.style.left = x + "px";
+  rocket.style.top = y + "px";
+
+  // топливо тратится
+  fuel -= 0.02;
+  if (fuel < 0) fuel = 0;
+
+  // сбор монет
+  coins.forEach((coin, index) => {
+    const cx = coin.offsetLeft;
+    const cy = coin.offsetTop;
+
+    const dist = Math.hypot(x - cx, y - cy);
+
+    if (dist < 30) {
+      coin.remove();
+      coins.splice(index, 1);
+
+      score += 1;
+      fuel += 10;
+
+      spawnCoin();
+    }
+  });
+
+  // обновление HUD
+  scoreEl.innerText = score;
+  fuelEl.innerText = Math.floor(fuel);
+
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
